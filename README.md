@@ -1,73 +1,130 @@
-# Welcome to your Lovable project
+# Dino Camp Roster
 
-## Project info
+A full-stack web app for Dino Camp participants and staff.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Participants can view the camp roster and edit their usernames, and those edits are saved to PostgreSQL so they persist after refresh/reload.
 
-## How can I edit this code?
+## What this project does
 
-There are several ways of editing your application.
+- Displays enrolled Dino Camp participants in a simple roster UI
+- Lets users edit usernames directly from the frontend
+- Persists username updates through the backend API into Postgres
+- Loads live participant data from the database (no hardcoded frontend data)
+- Provides a clear split between frontend, backend, and database scripts
 
-**Use Lovable**
+## Project Structure
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+.
+├── frontend/     # React + TypeScript frontend application
+├── backend/      # Express + TypeScript backend server
+└── db/          # Database schema and seed files
 ```
 
-**Edit a file directly in GitHub**
+## Setup
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Database Setup
 
-**Use GitHub Codespaces**
+1. Create a PostgreSQL database named `dinocamp`:
+   ```bash
+   createdb dinocamp
+   ```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+2. Run the schema to create tables:
+   ```bash
+   psql -d dinocamp -f db/schema.sql
+   ```
 
-## What technologies are used for this project?
+3. (Optional) Seed the database with sample data:
+   ```bash
+   psql -d dinocamp -f db/seed.sql
+   ```
 
-This project is built with:
+The `users` table includes:
+- `id`
+- `name`
+- `email`
+- `username`
+- timestamps (`created_at`, `updated_at`)
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Backend Setup
 
-## How can I deploy this project?
+1. Navigate to the backend directory:
+   ```bash
+   cd backend
+   ```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## Can I connect a custom domain to my Lovable project?
+3. Copy `.env.example` to `.env` in the root directory and update with your database credentials:
+   ```bash
+   cp ../.env.example ../.env
+   ```
 
-Yes, you can!
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+The backend server will run on `http://localhost:3001` by default.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### Frontend Setup
+
+1. Navigate to the frontend directory:
+   ```bash
+   cd frontend
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   # or if using Bun:
+   bun install
+   ```
+
+3. Start the development server:
+   ```bash
+   npm run dev
+   # or if using Bun:
+   bun run dev
+   ```
+
+The frontend will run on `http://localhost:8080` by default.
+
+## Environment Variables
+
+Create a `.env` file in the root directory with the following variables:
+
+```env
+# Recommended connection string
+DATABASE_URL=postgresql://postgres:your_password_here@localhost:5432/dinocamp
+
+# Optional alternative (individual vars)
+# DB_HOST=localhost
+# DB_PORT=5432
+# DB_NAME=dinocamp
+# DB_USER=postgres
+# DB_PASSWORD=your_password_here
+
+PORT=3001
+```
+
+See `.env.example` for reference.
+
+## API Endpoints
+
+- `GET /health` - Health check endpoint
+- `GET /api/test-db` - Test database connection
+- `GET /api/users` - Get all campers/users
+- `PATCH /api/users/:id` - Update a user's username
+
+## Typical flow
+
+1. Backend reads users from Postgres (`/api/users`)
+2. Frontend renders each camper card from API data
+3. User edits a username in the UI
+4. Frontend sends `PATCH /api/users/:id`
+5. Backend updates Postgres, so changes remain after reload

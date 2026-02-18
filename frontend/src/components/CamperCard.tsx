@@ -8,16 +8,25 @@ interface CamperCardProps {
   name: string;
   username: string;
   emoji: string;
-  onSave: (newUsername: string) => void;
+  onSave: (newUsername: string) => Promise<boolean>;
 }
 
 const CamperCard = ({ name, username, emoji, onSave }: CamperCardProps) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(username);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSave = () => {
-    onSave(draft);
+  const handleSave = async () => {
+    const trimmedDraft = draft.trim();
+    if (!trimmedDraft) return;
+
+    setIsSaving(true);
+    const wasSaved = await onSave(trimmedDraft);
+    setIsSaving(false);
+
+    if (!wasSaved) return;
+
     setEditing(false);
     setShowSuccess(true);
     setTimeout(() => setShowSuccess(false), 2000);
@@ -44,10 +53,10 @@ const CamperCard = ({ name, username, emoji, onSave }: CamperCardProps) => {
                   className="h-9 text-sm"
                   autoFocus
                 />
-                <Button size="sm" onClick={handleSave} className="shrink-0">
-                  <Check className="h-4 w-4 mr-1" /> Save
+                <Button size="sm" onClick={() => void handleSave()} className="shrink-0" disabled={isSaving}>
+                  <Check className="h-4 w-4 mr-1" /> {isSaving ? "Saving..." : "Save"}
                 </Button>
-                <Button size="sm" variant="outline" onClick={handleCancel} className="shrink-0">
+                <Button size="sm" variant="outline" onClick={handleCancel} className="shrink-0" disabled={isSaving}>
                   <X className="h-4 w-4 mr-1" /> Cancel
                 </Button>
               </div>
